@@ -1,0 +1,158 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Helper functions for reusability and better security
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return request.auth.uid == userId;
+    }
+
+    function isDocumentOwner() {
+      return resource != null && resource.data.userId == request.auth.uid;
+    }
+
+    function isRequestDocumentOwner() {
+      return request.resource.data.userId == request.auth.uid;
+    }
+
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    function isValidTimestamp(ts) {
+      return ts is timestamp;
+    }
+
+    // ---------------- USERS COLLECTION ----------------
+    match /users/{userId} {
+      allow read, update, delete: if isAuthenticated() && isOwner(userId);
+      allow create: if isAuthenticated() && 
+                    isOwner(userId);
+    }
+
+    // ---------------- TRIPS COLLECTION ----------------
+    match /trips/{tripId} {
+      allow read: if isAuthenticated() && (resource == null || isDocumentOwner());
+      
+      allow create: if isAuthenticated() &&
+                    isRequestDocumentOwner();
+      
+      allow update: if isAuthenticated() &&
+                    isDocumentOwner() &&
+                    isRequestDocumentOwner();
+      
+      allow delete: if isAuthenticated() && isDocumentOwner();
+    }
+
+    // ---------------- USER LOCATIONS COLLECTION ----------------
+    match /userLocations/{locationId} {
+      allow read: if isAuthenticated() && (resource == null || isDocumentOwner());
+      
+      allow create: if isAuthenticated() &&
+                    isRequestDocumentOwner();
+      
+      allow update: if isAuthenticated() &&
+                    isDocumentOwner() &&
+                    isRequestDocumentOwner();
+      
+      allow delete: if isAuthenticated() && isDocumentOwner();
+    }
+
+    // ---------------- FEEDBACK COLLECTION ----------------
+    match /feedback/{feedbackId} {
+      allow read: if isAuthenticated() && (resource == null || isDocumentOwner());
+      
+      allow create: if isAuthenticated() &&
+                    isRequestDocumentOwner();
+      
+      allow update: if isAuthenticated() &&
+                    isDocumentOwner() &&
+                    isRequestDocumentOwner();
+      
+      allow delete: if isAuthenticated() && isDocumentOwner();
+    }
+
+    // ---------------- FOOD CHOICES COLLECTION ----------------
+    match /foodChoices/{foodChoiceId} {
+      allow read: if isAuthenticated() && (resource == null || isDocumentOwner());
+      
+      allow create: if isAuthenticated() &&
+                    isRequestDocumentOwner();
+      
+      allow update: if isAuthenticated() &&
+                    isDocumentOwner() &&
+                    isRequestDocumentOwner();
+      
+      allow delete: if isAuthenticated() && isDocumentOwner();
+    }
+
+    // ---------------- STAY CHOICES COLLECTION ----------------
+    match /stayChoices/{stayChoiceId} {
+      allow read: if isAuthenticated() && (resource == null || isDocumentOwner());
+      
+      allow create: if isAuthenticated() &&
+                    isRequestDocumentOwner();
+      
+      allow update: if isAuthenticated() &&
+                    isDocumentOwner() &&
+                    isRequestDocumentOwner();
+      
+      allow delete: if isAuthenticated() && isDocumentOwner();
+    }
+
+    // ---------------- TRANSPORT CHOICES COLLECTION ----------------
+    match /transportChoices/{transportChoiceId} {
+      allow read: if isAuthenticated() && (resource == null || isDocumentOwner());
+      
+      allow create: if isAuthenticated() &&
+                    isRequestDocumentOwner();
+      
+      allow update: if isAuthenticated() &&
+                    isDocumentOwner() &&
+                    isRequestDocumentOwner();
+      
+      allow delete: if isAuthenticated() && isDocumentOwner();
+    }
+
+    // ---------------- TRAVEL INSIGHTS COLLECTION ----------------
+    match /travelInsights/{insightId} {
+      allow read: if isAuthenticated() && (resource == null || isDocumentOwner());
+      
+      allow create: if isAuthenticated() &&
+                    isRequestDocumentOwner();
+      
+      allow update: if isAuthenticated() &&
+                    isDocumentOwner() &&
+                    isRequestDocumentOwner();
+      
+      allow delete: if isAuthenticated() && isDocumentOwner();
+    }
+
+    // ---------------- USER SETTINGS COLLECTION ----------------
+    match /userSettings/{userId} {
+      allow read, update, delete: if isAuthenticated() && isOwner(userId);
+      allow create: if isAuthenticated() && isOwner(userId);
+    }
+
+    // ---------------- USER REWARDS COLLECTION ----------------
+    match /userRewards/{userId} {
+      allow read, update, delete: if isAuthenticated() && isOwner(userId);
+      allow create: if isAuthenticated() && isOwner(userId);
+    }
+
+    // ---------------- USER PROGRESS COLLECTION ----------------
+    match /userProgress/{userId} {
+      allow read, update, delete: if isAuthenticated() && isOwner(userId);
+      allow create: if isAuthenticated() && isOwner(userId);
+    }
+
+    // ---------------- DEFAULT DENY ----------------
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
